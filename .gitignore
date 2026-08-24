@@ -26,6 +26,7 @@ admin_sessions/
 # Uploads & temp
 uploads/
 temp_uploads/
+temp_api/
 
 # OS
 .DS_Store

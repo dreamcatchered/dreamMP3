@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MP3 Editor</title>
+    <style>
+        :root {
+            --tg-theme-bg-color: #17212b;
+            --tg-theme-text-color: #ffffff;
+            --tg-theme-hint-color: #708499;
+            --tg-theme-link-color: #6ab3f3;
+            --tg-theme-button-color: #5288c1;
+            --tg-theme-button-text-color: #ffffff;
+            --tg-theme-secondary-bg-color: #232e3c;
+            --tg-theme-header-bg-color: #2b5278;
+            --tg-theme-accent-text-color: #6ab3f3;
+            --tg-theme-section-bg-color: #17212b;
+            --tg-theme-section-header-text-color: #6ab3f3;
+            --tg-theme-subtitle-text-color: #708499;
+            --tg-theme-destructive-text-color: #ff3b30;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background: var(--tg-theme-bg-color);
+            color: var(--tg-theme-text-color);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.5;
+            font-weight: 400;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .app-container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: var(--tg-theme-bg-color);
+            min-height: 100vh;
+            position: relative;
+            padding-bottom: 80px;
+        }
+
+        .header {
+            background: var(--tg-theme-header-bg-color);
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0;
+            color: var(--tg-theme-text-color);
+            text-align: center;
+        }
+
+        .content { padding: 20px; }
+
+        .upload-section { text-align: center; margin-bottom: 30px; }
+
+        .upload-card {
+            background: var(--tg-theme-secondary-bg-color);
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .upload-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .upload-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            background: var(--tg-theme-button-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .upload-text { font-size: 16px; color: var(--tg-theme-text-color); margin-bottom: 8px; font-weight: 500; }
+
+        .upload-subtext { font-size: 14px; color: var(--tg-theme-hint-color); margin-bottom: 20px; }
+
+        input[type="file"] { display: none; }
+
+        .upload-btn {
+            background: var(--tg-theme-button-color);
+            color: var(--tg-theme-button-text-color);
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(82, 136, 193, 0.3);
+            display: inline-block;
+        }
+
+        .upload-btn:hover { background: #4a7bb8; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(82, 136, 193, 0.4); }
+        .upload-btn:active { transform: translateY(0); }
+
+        .editor-section { display: none; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .form-card {
+            background: var(--tg-theme-secondary-bg-color);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .field { margin-bottom: 20px; }
+        .field:last-child { margin-bottom: 0; }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: var(--tg-theme-hint-color);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid transparent;
+            background: var(--tg-theme-bg-color);
+            color: var(--tg-theme-text-color);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--tg-theme-button-color);
+            background: var(--tg-theme-secondary-bg-color);
+            box-shadow: 0 0 0 3px rgba(82, 136, 193, 0.1);
+        }
+
+        input[type="text"]::placeholder { color: var(--tg-theme-hint-color); }
+
+        .cover-section { text-align: center; }
+
+        .cover-preview {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            object-position: center;
+            border-radius: 12px;
+            margin: 0 auto 16px;
+            background: var(--tg-theme-bg-color);
+            border: 2px dashed rgba(255,255,255,0.25);
+            display: block;
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+        }
+
+        .cover-preview.has-cover { border: 2px solid rgba(255,255,255,0.1); }
+        .cover-preview:hover { border-color: var(--tg-theme-link-color); }
+
+        .cover-btn {
+            background: transparent;
+            color: var(--tg-theme-link-color);
+            padding: 10px 20px;
+            border: 2px solid var(--tg-theme-link-color);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            display: inline-block;
+        }
+
+        .cover-btn:hover { background: var(--tg-theme-link-color); color: var(--tg-theme-bg-color); }
+
+        .cover-hint { font-size: 12px; color: var(--tg-theme-hint-color); margin-top: 10px; }
+
+        .save-btn {
+            width: 100%;
+            background: var(--tg-theme-button-color);
+            color: var(--tg-theme-button-text-color);
+            padding: 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 24px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(82, 136, 193, 0.3);
+        }
+
+        .save-btn:hover { background: #4a7bb8; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(82, 136, 193, 0.4); }
+        .save-btn:active { transform: translateY(0); }
+        .save-btn:disabled { background: var(--tg-theme-hint-color); cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .loader {
+            display: none;
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top: 3px solid var(--tg-theme-button-color);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .skeleton {
+            background: linear-gradient(90deg, var(--tg-theme-bg-color) 25%, var(--tg-theme-secondary-bg-color) 50%, var(--tg-theme-bg-color) 75%);
+            background-size: 200% 100%;
+            border-radius: 8px;
+            height: 48px;
+            margin-bottom: 20px;
+            animation: skeleton-loading 1.5s infinite;
+        }
+
+        @keyframes skeleton-loading { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+        .progress {
+            height: 4px;
+            background: var(--tg-theme-bg-color);
+            border-radius: 2px;
+            margin: 16px 0;
+            display: none;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--tg-theme-button-color), var(--tg-theme-link-color));
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 2px;
+        }
+
+        .status { text-align: center; font-size: 14px; color: var(--tg-theme-hint-color); margin-top: 12px; display: none; }
+        .status.success { color: #4caf50; }
+        .status.error { color: var(--tg-theme-destructive-text-color); }
+
+        .hidden { display: none !important; }
+
+        .back-btn {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--tg-theme-text-color);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background 0.2s ease;
+        }
+
+        .back-btn:hover { background: rgba(255,255,255,0.1); }
+
+        .file-info {
+            background: var(--tg-theme-bg-color);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .file-name { font-size: 14px; color: var(--tg-theme-text-color); font-weight: 500; margin-bottom: 4px; }
+        .file-size { font-size: 12px; color: var(--tg-theme-hint-color); }
+
+        .history-section { margin-bottom: 24px; }
+
+        .history-title { font-size: 16px; font-weight: 600; color: var(--tg-theme-text-color); margin-bottom: 12px; padding: 0 4px; }
+
+        .file-list { display: flex; flex-direction: column; gap: 8px; }
+
+        .file-item {
+            background: var(--tg-theme-secondary-bg-color);
+            border-radius: 12px;
+            padding: 12px 16px;
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .file-item:hover { background: var(--tg-theme-bg-color); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+
+        .file-info-left { display: flex; align-items: center; flex: 1; min-width: 0; }
+
+        .file-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--tg-theme-button-color);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 18px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .file-details { flex: 1; min-width: 0; }
+
+        .file-item-name { font-size: 14px; font-weight: 500; color: var(--tg-theme-text-color); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .file-item-meta {
+            font-size: 12px;
+            color: var(--tg-theme-hint-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .file-item-meta span { display: inline-block; text-align: center; }
+
+        .file-actions { display: flex; align-items: center; gap: 8px; }
+
+        .file-action-btn {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--tg-theme-hint-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            font-size: 16px;
+        }
+
+        .file-action-btn:hover { background: rgba(255,255,255,0.1); color: var(--tg-theme-text-color); }
+        .file-action-btn.delete:hover { background: var(--tg-theme-destructive-text-color); color: white; }
+
+        .empty-history { text-align: center; padding: 40px 20px; color: var(--tg-theme-hint-color); }
+        .empty-history-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+        .empty-history-text { font-size: 14px; margin-bottom: 8px; }
+        .empty-history-subtext { font-size: 12px; opacity: 0.7; }
+
+        .history-skeleton { display: flex; flex-direction: column; gap: 8px; }
+
+        .history-skeleton-item {
+            background: var(--tg-theme-secondary-bg-color);
+            border-radius: 12px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            animation: skeleton-loading 1.5s infinite;
+        }
+
+        .history-skeleton-icon { width: 40px; height: 40px; background: var(--tg-theme-bg-color); border-radius: 8px; }
+        .history-skeleton-text { flex: 1; }
+        .history-skeleton-line { height: 14px; background: var(--tg-theme-bg-color); border-radius: 4px; margin-bottom: 6px; }
+        .history-skeleton-line.short { width: 60%; }
+
+        .track-title { font-size: 14px; font-weight: 500; color: var(--tg-theme-text-color); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .track-artist { font-size: 12px; color: var(--tg-theme-hint-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        /* Mini Player */
+        .mini-player {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--tg-theme-secondary-bg-color);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding: 12px 16px;
+            display: none;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+
+        .mini-player.active { display: block; }
+
+        .player-content { display: flex; align-items: center; gap: 12px; }
+
+        .player-cover {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: var(--tg-theme-bg-color);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .player-info { flex: 1; min-width: 0; }
+        .player-title { font-size: 14px; font-weight: 500; color: var(--tg-theme-text-color); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .player-artist { font-size: 12px; color: var(--tg-theme-hint-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .player-controls { display: flex; align-items: center; gap: 8px; }
+
+        .player-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 50%;
+            background: var(--tg-theme-button-color);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: bold;
+            line-height: 1;
+            transition: all 0.2s ease;
+            text-align: center;
+            padding: 0;
+            margin: 0;
+        }
+
+        .player-btn:hover { background: #4a7bb8; transform: scale(1.05); }
+        .player-btn:active { transform: scale(0.95); }
+        .player-btn.play { background: var(--tg-theme-button-color); }
+        .player-btn.pause { background: var(--tg-theme-hint-color); }
+        .player-btn.close { background: transparent; color: var(--tg-theme-hint-color); font-size: 18px; }
+
+        .player-progress { position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background: rgba(255,255,255,0.1); cursor: pointer; }
+
+        .player-progress-bar {
+            height: 100%;
+            background: var(--tg-theme-button-color);
+            width: 0%;
+            transition: width 0.1s ease;
+            position: relative;
+        }
+
+        .player-progress-bar::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background: var(--tg-theme-button-color);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .player-progress:hover .player-progress-bar::after { opacity: 1; }
+
+        .file-item.playable { cursor: pointer; }
+
+        @media (max-width: 480px) {
+            .content { padding: 16px; }
+            .upload-card, .form-card { padding: 20px 16px; }
+            .cover-preview { width: 150px; height: 150px; }
+            .file-item { padding: 10px 12px; }
+            .file-icon { width: 36px; height: 36px; margin-right: 10px; }
+        }
+    </style>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <button class="back-btn hidden" id="back-btn">◀</button>
+            <h1 id="header-title">♪ MP3 Tag Editor</h1>
+        </div>
+        <div id="global-error" class="status error hidden" style="margin:12px; text-align:center;"></div>
+
+        <div class="content">
+            <div class="upload-section" id="upload-section">
+                <div class="history-section" id="history-section">
+                    <div class="history-title">Recent Files</div>
+                    <div class="file-list" id="file-list">
+                        <div class="history-skeleton" id="history-skeleton">
+                            <div class="history-skeleton-item">
+                                <div class="history-skeleton-icon"></div>
+                                <div class="history-skeleton-text">
+                                    <div class="history-skeleton-line"></div>
+                                    <div class="history-skeleton-line short"></div>
+                                </div>
+                            </div>
+                            <div class="history-skeleton-item">
+                                <div class="history-skeleton-icon"></div>
+                                <div class="history-skeleton-text">
+                                    <div class="history-skeleton-line"></div>
+                                    <div class="history-skeleton-line short"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="empty-history hidden" id="empty-history">
+                            <div class="empty-history-icon">📁</div>
+                            <div class="empty-history-text">📭 No files yet</div>
+                            <div class="empty-history-subtext">Upload your first MP3 or WAV file to get started</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="upload-card">
+                    <div class="upload-icon">♪</div>
+                    <div class="upload-text">Upload Audio File</div>
+                    <div class="upload-subtext">MP3 or WAV — WAV becomes best-quality 320kbps MP3. Original MP3s are never re-encoded.</div>
+                    <label for="file-upload" class="upload-btn">📁 Choose File</label>
+                    <input id="file-upload" type="file" accept=".mp3,.wav">
+                    <div class="progress" id="upload-progress">
+                        <div class="progress-bar" id="upload-bar"></div>
+                    </div>
+                    <div class="loader" id="upload-loader"></div>
+                    <div class="status" id="upload-status"></div>
+                </div>
+            </div>
+
+            <div class="editor-section" id="editor-section">
+                <div class="file-info" id="file-info">
+                    <div class="file-name" id="file-name"></div>
+                    <div class="file-size" id="file-size"></div>
+                </div>
+
+                <form id="editor-form" class="form-card">
+                    <div class="field">
+                        <label for="filename">Filename</label>
+                        <div class="skeleton hidden" id="filename-skeleton"></div>
+                        <div style="display: flex; align-items: center; gap: 5px;">
+                            <input type="text" id="filename-display" name="filename-display" placeholder="📁 Enter filename" style="flex: 1;">
+                            <span style="color: #666; font-weight: bold; font-size: 14px;">.mp3</span>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="title">Title</label>
+                        <div class="skeleton hidden" id="title-skeleton"></div>
+                        <input type="text" id="title" name="title" placeholder="🎵 Enter song title">
+                    </div>
+                    <div class="field">
+                        <label for="artist">Artist</label>
+                        <div class="skeleton hidden" id="artist-skeleton"></div>
+                        <input type="text" id="artist" name="artist" placeholder="👤 Enter artist name">
+                    </div>
+                    <div class="field">
+                        <label for="album">Album</label>
+                        <div class="skeleton hidden" id="album-skeleton"></div>
+                        <input type="text" id="album" name="album" placeholder="💿 Enter album name">
+                    </div>
+                    <div class="field">
+                        <label for="year">Year</label>
+                        <div class="skeleton hidden" id="year-skeleton"></div>
+                        <input type="text" id="year" name="year" placeholder="📅 Enter release year">
+                    </div>
+                    <div class="field">
+                        <label for="genre">Genre</label>
+                        <div class="skeleton hidden" id="genre-skeleton"></div>
+                        <input type="text" id="genre" name="genre" placeholder="🎭 Enter genre">
+                    </div>
+                    <div class="field cover-section">
+                        <label>Cover Art</label>
+                        <img id="cover-preview" class="cover-preview" src="data:image/svg+xml;utf8,%3Csvg xmlns%3D%22http%3A//www.w3.org/2000/svg%22 width%3D%22200%22 height%3D%22200%22 viewBox%3D%220 0 200 200%22%3E%3Crect width%3D%22200%22 height%3D%22200%22 fill%3D%22%23232e3c%22/%3E%3Ctext x%3D%2250%25%22 y%3D%2246%25%22 dominant-baseline%3D%22middle%22 text-anchor%3D%22middle%22 font-size%3D%2240%22 fill%3D%22%23708499%22%3E%F0%9F%96%BC%EF%B8%8F%3C/text%3E%3Ctext x%3D%2250%25%22 y%3D%2266%25%22 dominant-baseline%3D%22middle%22 text-anchor%3D%22middle%22 font-size%3D%2213%22 fill%3D%22%23708499%22%3EClick%20or%20Ctrl%2BV%3C/text%3E%3C/svg%3E" alt="Cover Preview">
+                        <label for="cover-upload" class="cover-btn">Change Cover</label>
+                        <input id="cover-upload" type="file" accept="image/*" name="cover">
+                        <div class="cover-hint">На ПК: кликните по обложке или нажмите Ctrl+V, чтобы вставить картинку из буфера</div>
+                    </div>
+                    <input type="hidden" id="filename" name="filename">
+                    <button type="submit" class="save-btn">💾 Save &amp; Download</button>
+                    <div class="progress" id="save-progress">
+                        <div class="progress-bar" id="save-bar"></div>
+                    </div>
+                    <div class="loader" id="save-loader"></div>
+                    <div class="status" id="save-status"></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Mini Player -->
+        <div class="mini-player" id="mini-player">
+            <div class="player-content">
+                <img id="player-cover" class="player-cover" src="" alt="Cover">
+                <div class="player-info">
+                    <div class="player-title" id="player-title">Track Title</div>
+                    <div class="player-artist" id="player-artist">Artist Name</div>
+                </div>
+                <div class="player-controls">
+                    <button class="player-btn play" id="play-btn" onclick="togglePlay()">▶</button>
+                    <button class="player-btn close" id="close-btn" onclick="closePlayer()">×</button>
+                </div>
+            </div>
+            <div class="player-progress">
+                <div class="player-progress-bar" id="progress-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        let userId = null;
+        let isTelegramWebApp = false;
+
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+            return null;
+        }
+
+        function setCookie(name, value, days = 365) {
+            const expires = new Date();
+            expires.setTime(expires.getTime() + (days * 24 * 60 * 60 * 1000));
+            document.cookie = `${name}=${value};expires=${expires.toUTCString()};path=/;SameSite=Lax`;
+        }
+
+        try {
+            const tg = window.Telegram && window.Telegram.WebApp;
+            if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) {
+                userId = tg.initDataUnsafe.user.id;
+                isTelegramWebApp = true;
+            }
+        } catch (e) {}
+
+        if (!userId) userId = urlParams.get('userid');
+        if (!userId) userId = getCookie('user_id');
+
+        if (!userId) {
+            fetch(`${window.location.pathname.startsWith('/mp3') ? '/mp3' : ''}/api/get-user-id`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.user_id) {
+                        userId = data.user_id;
+                        setCookie('user_id', userId);
+                        loadFileHistory();
+                    } else {
+                        console.error('Failed to get user ID:', data.error);
+                        showGlobalError('Failed to initialize user session');
+                        historySkeleton.style.display = 'none';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error getting user ID:', error);
+                    showGlobalError('Failed to initialize user session');
+                    historySkeleton.style.display = 'none';
+                });
+        } else {
+            if (!isTelegramWebApp) setCookie('user_id', userId);
+        }
+
+        const apiBaseUrl = window.location.pathname.startsWith('/mp3') ? '/mp3' : '';
+
+        // DOM elements
+        const uploadInput = document.getElementById('file-upload');
+        const uploadProgress = document.getElementById('upload-progress');
+        const uploadBar = document.getElementById('upload-bar');
+        const uploadLoader = document.getElementById('upload-loader');
+        const uploadStatus = document.getElementById('upload-status');
+        const editorSection = document.getElementById('editor-section');
+        const uploadSection = document.getElementById('upload-section');
+        const form = document.getElementById('editor-form');
+        const coverInput = document.getElementById('cover-upload');
+        const coverPreview = document.getElementById('cover-preview');
+        const saveProgress = document.getElementById('save-progress');
+        const saveBar = document.getElementById('save-bar');
+        const saveLoader = document.getElementById('save-loader');
+        const saveStatus = document.getElementById('save-status');
+        const backBtn = document.getElementById('back-btn');
+        const headerTitle = document.getElementById('header-title');
+        const fileInfo = document.getElementById('file-info');
+        const fileName = document.getElementById('file-name');
+        const fileSize = document.getElementById('file-size');
+        const saveBtn = document.querySelector('.save-btn');
+        const fileList = document.getElementById('file-list');
+        const emptyHistory = document.getElementById('empty-history');
+        const historySkeleton = document.getElementById('history-skeleton');
+
+        let fileHistory = [];
+        let pastedCoverFile = null;   // cover from Ctrl+V
+        const DEFAULT_COVER = 'data:image/svg+xml;utf8,%3Csvg xmlns%3D%22http%3A//www.w3.org/2000/svg%22 width%3D%22200%22 height%3D%22200%22 viewBox%3D%220 0 200 200%22%3E%3Crect width%3D%22200%22 height%3D%22200%22 fill%3D%22%235288c1%22/%3E%3Ctext x%3D%2250%25%22 y%3D%2250%25%22 dominant-baseline%3D%22middle%22 text-anchor%3D%22middle%22 font-size%3D%2236%22 fill%3D%22white%22%3E%E2%99%AA%3C/text%3E%3C/svg%3E';
+
+        const miniPlayer = document.getElementById('mini-player');
+        const playerCover = document.getElementById('player-cover');
+        const playerTitle = document.getElementById('player-title');
+        const playerArtist = document.getElementById('player-artist');
+        const playBtn = document.getElementById('play-btn');
+        const progressBar = document.getElementById('progress-bar');
+
+        let currentAudio = null;
+        let isPlaying = false;
+        let isSeeking = false;
+
+        const skeletons = ['filename', 'title', 'artist', 'album', 'year', 'genre'].map(id => document.getElementById(`${id}-skeleton`));
+
+        function showGlobalError(message) {
+            const banner = document.getElementById('global-error');
+            if (banner) { banner.textContent = message; banner.classList.remove('hidden'); }
+        }
+
+        if (userId) loadFileHistory();
+
+        function loadFileHistory() {
+            if (!userId) {
+                historySkeleton.style.display = 'none';
+                return;
+            }
+            historySkeleton.style.display = 'block';
+            emptyHistory.classList.add('hidden');
+
+            fetch(`${apiBaseUrl}/api/files?userid=${userId}`)
+                .then(response => {
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    const contentType = response.headers.get('content-type');
+                    if (!contentType || !contentType.includes('application/json')) {
+                        throw new Error('Server returned HTML instead of JSON');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    historySkeleton.style.display = 'none';
+                    if (data.files && data.files.length > 0) {
+                        fileHistory = data.files;
+                        renderFileHistory(data.files);
+                        emptyHistory.classList.add('hidden');
+                    } else {
+                        fileHistory = [];
+                        emptyHistory.classList.remove('hidden');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading file history:', error);
+                    historySkeleton.style.display = 'none';
+                    emptyHistory.classList.remove('hidden');
+                    showGlobalError(`Files load error: ${error}`);
+                });
+        }
+
+        function renderFileHistory(files) {
+            fileList.innerHTML = '';
+            files.forEach(file => fileList.appendChild(createFileItem(file)));
+        }
+
+        function resolveCover(cover) {
+            if (!cover) return null;
+            return cover.startsWith('data:') ? cover : `data:image/jpeg;base64,${cover}`;
+        }
+
+        function createFileItem(file) {
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-item playable';
+            fileItem.onclick = () => playFile(file);
+
+            const coverHtml = file.cover
+                ? `<img src="${resolveCover(file.cover)}" class="file-icon" style="object-fit: cover; border-radius: 8px;">`
+                : `<div class="file-icon">♪</div>`;
+
+            const trackInfo = file.track_info || {};
+            const title = trackInfo.title || '';
+            const artist = trackInfo.artist || '';
+
+            let displayText = file.filename;
+            if (title && artist) displayText = `${artist} - ${title}`;
+            else if (title) displayText = title;
+            else if (artist) displayText = artist;
+
+            fileItem.innerHTML = `
+                <div class="file-info-left">
+                    ${coverHtml}
+                    <div class="file-details">
+                        <div class="track-title">${displayText}</div>
+                        <div class="track-artist">${file.filename}</div>
+                        <div class="file-item-meta">
+                            <span>${formatFileSize(file.size)}</span>
+                            <span>•</span>
+                            <span>${formatDate(file.upload_time)}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="file-actions">
+                    <button class="file-action-btn" onclick="event.stopPropagation(); editFile('${file.filename}')" title="Edit">✎</button>
+                    <button class="file-action-btn delete" onclick="event.stopPropagation(); deleteFile('${file.filename}')" title="Delete">🗑️</button>
+                </div>
+            `;
+            return fileItem;
+        }
+
+        function formatDate(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            if (diff < 60000) return 'Just now';
+            if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+            if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined });
+        }
+
+        function editFile(filename) {
+            if (!userId) { showStatus(uploadStatus, 'User session not initialized', 'error'); return; }
+
+            coverPreview.src = DEFAULT_COVER;
+            coverPreview.classList.remove('has-cover');
+            pastedCoverFile = null;
+            coverInput.value = '';
+            hideStatus(saveStatus);
+
+            const fileFromHistory = fileHistory.find(f => f.filename === filename);
+            if (!fileFromHistory) { showStatus(uploadStatus, 'File not found in history', 'error'); return; }
+
+            fetch(`${apiBaseUrl}/api/load-file?userid=${userId}&filename=${encodeURIComponent(filename)}`)
+                .then(response => {
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    const contentType = response.headers.get('content-type');
+                    if (!contentType || !contentType.includes('application/json')) {
+                        throw new Error('Server returned HTML instead of JSON');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data.error) { showStatus(uploadStatus, data.error, 'error'); showGlobalError(`Load file error: ${data.error}`); return; }
+
+                    document.getElementById('filename').value = data.filename;
+                    document.getElementById('filename-display').value = data.filename.replace(/\.mp3$/i, '');
+                    document.getElementById('title').value = data.title || '';
+                    document.getElementById('artist').value = data.artist || '';
+                    document.getElementById('album').value = data.album || '';
+                    document.getElementById('year').value = data.year || '';
+                    document.getElementById('genre').value = data.genre || '';
+
+                    const fName = document.getElementById('file-name');
+                    const fSize = document.getElementById('file-size');
+                    if (fName) fName.textContent = data.filename || 'Unknown file';
+                    if (fSize) {
+                        const hist = fileHistory.find(f => f.filename === filename);
+                        fSize.textContent = hist && hist.size ? `${(hist.size / (1024 * 1024)).toFixed(2)} MB` : 'Unknown size';
+                    }
+
+                    if (data.cover) {
+                        coverPreview.src = data.cover;
+                        coverPreview.classList.add('has-cover');
+                    }
+                    showEditor();
+                })
+                .catch(error => {
+                    showStatus(uploadStatus, 'Error loading file', 'error');
+                    showGlobalError(`Error loading file: ${error}`);
+                });
+        }
+
+        function deleteFile(filename) {
+            if (!userId) { showStatus(uploadStatus, 'User session not initialized', 'error'); return; }
+            if (confirm(`Are you sure you want to delete "${filename}"?`)) {
+                fetch(`${apiBaseUrl}/api/delete-file?userid=${userId}&filename=${encodeURIComponent(filename)}`, { method: 'DELETE' })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            fileHistory = fileHistory.filter(f => f.filename !== filename);
+                            renderFileHistory(fileHistory);
+                            if (fileHistory.length === 0) emptyHistory.classList.remove('hidden');
+                            showStatus(uploadStatus, 'File deleted successfully', 'success');
+                        } else {
+                            showStatus(uploadStatus, data.error || 'Error deleting file', 'error');
+                        }
+                    })
+                    .catch(error => {
+                        showStatus(uploadStatus, 'Error deleting file', 'error');
+                        showGlobalError(`Error deleting file: ${error}`);
+                    });
+            }
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function showStatus(element, message, type = '') {
+            element.textContent = message;
+            element.className = `status ${type}`;
+            element.style.display = 'block';
+        }
+
+        function hideStatus(element) {
+            element.style.display = 'none';
+            element.className = 'status';
+        }
+
+        function showEditor() {
+            uploadSection.style.display = 'none';
+            editorSection.style.display = 'block';
+            backBtn.classList.remove('hidden');
+            headerTitle.textContent = 'Edit MP3 Tags';
+        }
+
+        function showUpload() {
+            editorSection.style.display = 'none';
+            uploadSection.style.display = 'block';
+            backBtn.classList.add('hidden');
+            headerTitle.textContent = 'MP3 Tag Editor';
+        }
+
+        backBtn.addEventListener('click', showUpload);
+
+        uploadInput.addEventListener('change', () => {
+            const file = uploadInput.files[0];
+            if (!file) return;
+            if (!userId) {
+                showStatus(uploadStatus, 'User session not initialized. Please refresh the page.', 'error');
+                uploadInput.value = '';
+                return;
+            }
+
+            coverPreview.src = DEFAULT_COVER;
+            coverPreview.classList.remove('has-cover');
+            pastedCoverFile = null;
+            coverInput.value = '';
+            hideStatus(saveStatus);
+
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            fileInfo.style.display = 'block';
+
+            uploadLoader.style.display = 'block';
+            uploadProgress.style.display = 'block';
+            showStatus(uploadStatus, 'Uploading...');
+
+            skeletons.forEach(sk => sk.classList.remove('hidden'));
+            ['filename', 'title', 'artist', 'album', 'year', 'genre'].forEach(id => {
+                document.getElementById(id).style.display = 'none';
+            });
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('userid', userId);
+
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', `${apiBaseUrl}/upload`, true);
+
+            xhr.upload.onprogress = (e) => {
+                if (e.lengthComputable) {
+                    const percent = (e.loaded / e.total) * 100;
+                    uploadBar.style.width = percent + '%';
+                    showStatus(uploadStatus, `Uploading: ${Math.round(percent)}%`);
+                }
+            };
+
+            xhr.onload = () => {
+                if (xhr.status === 200) {
+                    let data;
+                    try { data = JSON.parse(xhr.responseText); }
+                    catch (parseError) {
+                        showStatus(uploadStatus, 'Failed to parse server response', 'error');
+                        resetUploadProgress();
+                        return;
+                    }
+                    if (data.error) { showStatus(uploadStatus, data.error, 'error'); resetUploadProgress(); return; }
+
+                    document.getElementById('filename').value = data.filename;
+                    document.getElementById('filename-display').value = data.filename.replace(/\.mp3$/i, '');
+                    document.getElementById('title').value = data.title || '';
+                    document.getElementById('artist').value = data.artist || '';
+                    document.getElementById('album').value = data.album || '';
+                    document.getElementById('year').value = data.year || '';
+                    document.getElementById('genre').value = data.genre || '';
+
+                    if (data.cover) {
+                        coverPreview.src = data.cover;
+                        coverPreview.classList.add('has-cover');
+                    }
+                    showEditor();
+                    showStatus(uploadStatus, 'Upload complete!', 'success');
+                    loadFileHistory();
+                } else if (xhr.status === 413) {
+                    showGlobalError('Upload too large (413). Increase Nginx client_max_body_size for /mp3.');
+                    showStatus(uploadStatus, 'Upload too large (413).', 'error');
+                } else {
+                    showGlobalError(`Upload error ${xhr.status}: ${xhr.responseText || ''}`);
+                    showStatus(uploadStatus, `Error: ${xhr.status}`, 'error');
+                }
+                resetUploadProgress();
+            };
+
+            xhr.onerror = () => {
+                showStatus(uploadStatus, 'Upload failed', 'error');
+                resetUploadProgress();
+            };
+
+            xhr.send(formData);
+        });
+
+        function resetUploadProgress() {
+            uploadLoader.style.display = 'none';
+            uploadProgress.style.display = 'none';
+            uploadBar.style.width = '0%';
+            hideStatus(uploadStatus);
+            skeletons.forEach(sk => sk.classList.add('hidden'));
+            ['filename', 'title', 'artist', 'album', 'year', 'genre'].forEach(id => {
+                document.getElementById(id).style.display = 'block';
+            });
+        }
+
+        // ---- Cover art: file picker, click preview, drag & drop, Ctrl+V ----
+
+        function setCoverFromFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            pastedCoverFile = file;
+            const reader = new FileReader();
+            reader.onload = e => {
+                coverPreview.src = e.target.result;
+                coverPreview.classList.add('has-cover');
+                showStatus(saveStatus, 'Cover set. It will be cropped to a perfect square.', '');
+                hideStatus(saveStatus);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        coverInput.addEventListener('change', () => {
+            if (coverInput.files[0]) setCoverFromFile(coverInput.files[0]);
+        });
+
+        coverPreview.addEventListener('click', () => coverInput.click());
+
+        // Drag & drop onto the preview (PC + some tablets)
+        coverPreview.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); });
+        coverPreview.addEventListener('drop', e => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (e.dataTransfer && e.dataTransfer.files.length) setCoverFromFile(e.dataTransfer.files[0]);
+        });
+
+        // Ctrl+V to paste a cover from the clipboard (works on desktop)
+        document.addEventListener('paste', e => {
+            if (editorSection.style.display === 'none') return;
+            const items = e.clipboardData && e.clipboardData.items;
+            if (!items) return;
+            for (const item of items) {
+                if (item.type && item.type.startsWith('image/')) {
+                    const blob = item.getAsFile();
+                    if (blob) {
+                        e.preventDefault();
+                        setCoverFromFile(blob);
+                        return;
+                    }
+                }
+            }
+        });
+
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+
+            saveBtn.disabled = true;
+            if (!userId) {
+                showStatus(saveStatus, 'User session not initialized', 'error');
+                saveBtn.disabled = false;
+                return;
+            }
+
+            saveLoader.style.display = 'block';
+            saveProgress.style.display = 'block';
+            showStatus(saveStatus, 'Saving...');
+
+            const formData = new FormData();
+            const title = document.getElementById('title').value;
+            const artist = document.getElementById('artist').value;
+            const album = document.getElementById('album').value;
+            const year = document.getElementById('year').value;
+            const genre = document.getElementById('genre').value;
+            const filenameDisplay = document.getElementById('filename-display').value;
+            const oldFilename = document.getElementById('filename').value;
+
+            let newFilename = filenameDisplay.trim().replace(/\.mp3$/i, '');
+            newFilename = newFilename ? newFilename + '.mp3' : oldFilename;
+
+            formData.append('title', title);
+            formData.append('artist', artist);
+            formData.append('album', album);
+            formData.append('year', year);
+            formData.append('genre', genre);
+            formData.append('filename', oldFilename);
+            formData.append('new_filename', newFilename);
+            formData.append('userid', userId);
+
+            const coverFile = coverInput.files[0] || pastedCoverFile;
+            if (coverFile) formData.append('cover', coverFile, coverFile.name || 'cover.jpg');
+
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', `${apiBaseUrl}/save`, true);
+
+            xhr.upload.onprogress = (e) => {
+                if (e.lengthComputable) {
+                    const percent = (e.loaded / e.total) * 100;
+                    saveBar.style.width = percent + '%';
+                    showStatus(saveStatus, `Saving: ${Math.round(percent)}%`);
+                }
+            };
+
+            xhr.onload = () => {
+                if (xhr.status === 200) {
+                    const savedFilename = newFilename;
+                    if (isTelegramWebApp) {
+                        // File was already written to disk by /save — tell the
+                        // server to deliver it straight to the user's chat.
+                        showStatus(saveStatus, 'Sending to Telegram...', '');
+                        fetch(`${apiBaseUrl}/api/send-to-telegram?userid=${userId}&filename=${encodeURIComponent(savedFilename)}`)
+                            .then(response => response.json().catch(() => ({ error: `HTTP ${response.status}` })))
+                            .then(data => {
+                                if (data.success) {
+                                    showStatus(saveStatus, 'Save complete! File sent to Telegram ✅', 'success');
+                                } else {
+                                    showStatus(saveStatus, data.error || 'Failed to send to Telegram', 'error');
+                                    showGlobalError(`Telegram send error: ${data.error}`);
+                                }
+                            })
+                            .catch(err => {
+                                showStatus(saveStatus, 'Failed to send to Telegram', 'error');
+                                showGlobalError(`Telegram send error: ${err}`);
+                            });
+                    } else {
+                        const blob = xhr.response;
+                        const url = window.URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.style.display = 'none';
+                        a.href = url;
+                        a.download = savedFilename;
+                        document.body.appendChild(a);
+                        a.click();
+                        window.URL.revokeObjectURL(url);
+                        showStatus(saveStatus, 'Save complete! Downloading...', 'success');
+                    }
+                    loadFileHistory();
+                } else {
+                    try {
+                        const err = JSON.parse(xhr.responseText);
+                        showStatus(saveStatus, err.error || 'Save failed', 'error');
+                        showGlobalError(`Save error ${xhr.status}: ${err.error || xhr.responseText}`);
+                    } catch {
+                        showStatus(saveStatus, 'Save failed', 'error');
+                        showGlobalError(`Save error ${xhr.status}`);
+                    }
+                }
+                resetSaveProgress();
+            };
+
+            xhr.onerror = () => {
+                showStatus(saveStatus, 'Save failed', 'error');
+                showGlobalError('Save network error');
+                resetSaveProgress();
+            };
+
+            xhr.responseType = 'blob';
+            xhr.send(formData);
+        });
+
+        function resetSaveProgress() {
+            saveLoader.style.display = 'none';
+            saveProgress.style.display = 'none';
+            saveBar.style.width = '0%';
+            hideStatus(saveStatus);
+            saveBtn.disabled = false;
+        }
+
+        // Mini Player
+        function playFile(file) {
+            if (!userId) { showStatus(uploadStatus, 'User session not initialized', 'error'); return; }
+            if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+
+            currentAudio = new Audio(`${apiBaseUrl}/api/play-file?userid=${userId}&filename=${encodeURIComponent(file.filename)}`);
+
+            const trackInfo = file.track_info || {};
+            playerTitle.textContent = trackInfo.title || file.filename;
+            playerArtist.textContent = trackInfo.artist || 'Unknown Artist';
+
+            playerCover.src = resolveCover(file.cover) || DEFAULT_COVER;
+            miniPlayer.classList.add('active');
+            playBtn.textContent = '⏳';
+            playBtn.className = 'player-btn play';
+            progressBar.style.width = '0%';
+
+            currentAudio.addEventListener('loadstart', () => { playBtn.textContent = '⏳'; playBtn.className = 'player-btn play'; });
+            currentAudio.addEventListener('canplay', () => { if (!isSeeking) { playBtn.textContent = '▶'; playBtn.className = 'player-btn play'; currentAudio.play().catch(() => {}); } });
+            currentAudio.addEventListener('play', () => { isPlaying = true; playBtn.textContent = '⏸'; playBtn.className = 'player-btn pause'; });
+            currentAudio.addEventListener('pause', () => { isPlaying = false; playBtn.textContent = '▶'; playBtn.className = 'player-btn play'; });
+            currentAudio.addEventListener('ended', () => { isPlaying = false; playBtn.textContent = '▶'; playBtn.className = 'player-btn play'; progressBar.style.width = '0%'; });
+            currentAudio.addEventListener('timeupdate', () => {
+                if (currentAudio.duration) progressBar.style.width = ((currentAudio.currentTime / currentAudio.duration) * 100) + '%';
+            });
+
+            const progressContainer = document.querySelector('.player-progress');
+            progressContainer.onclick = (e) => {
+                if (currentAudio && currentAudio.duration) {
+                    isSeeking = true;
+                    const rect = progressContainer.getBoundingClientRect();
+                    currentAudio.currentTime = ((e.clientX - rect.left) / rect.width) * currentAudio.duration;
+                    setTimeout(() => { isSeeking = false; }, 100);
+                }
+            };
+        }
+
+        function togglePlay() {
+            if (!currentAudio) return;
+            if (isPlaying) currentAudio.pause();
+            else currentAudio.play().catch(() => { playBtn.textContent = '▶'; playBtn.className = 'player-btn play'; });
+        }
+
+        function closePlayer() {
+            if (currentAudio) { currentAudio.pause(); currentAudio = null; }
+            miniPlayer.classList.remove('active');
+            isPlaying = false;
+            playBtn.textContent = '▶️';
+            playBtn.className = 'player-btn play';
+            progressBar.style.width = '0%';
+        }
+    </script>
+</body>
+</html>

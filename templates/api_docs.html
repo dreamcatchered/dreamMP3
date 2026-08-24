@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>M·P·3 — Open API</title>
+    <style>
+        :root {
+            --color-ink: #000000;
+            --color-paper: #ffffff;
+            --color-graphite: #999999;
+            --font-text: 'Diagramatika Text', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-display: 'Diagramatika Display', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --text-caption: 16px;
+            --leading-caption: 1.15;
+            --text-subheading: 20px;
+            --leading-subheading: 1.1;
+            --text-heading-sm: 24px;
+            --leading-heading-sm: 0.9;
+            --text-heading-lg: 35px;
+            --leading-heading-lg: 0.88;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: var(--color-paper);
+            color: var(--color-ink);
+            font-family: var(--font-text);
+            font-weight: 400;
+            font-size: 16px;
+            line-height: 1.15;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        a { color: var(--color-ink); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        code, pre {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        /* V-A-C Registration Bar */
+        .registration-bar {
+            position: relative;
+            width: 100%;
+            border-top: 1px solid var(--color-ink);
+            height: 26px;
+            margin-top: 12px;
+        }
+        .registration-bar span {
+            position: absolute;
+            top: -13px;
+            font-size: 20px;
+            line-height: 1;
+            background: var(--color-paper);
+            padding: 0 8px;
+        }
+        .registration-bar .r-left { left: 0; }
+        .registration-bar .r-center { left: 50%; transform: translateX(-50%); }
+        .registration-bar .r-center::after {
+            content: '\2191';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            top: 24px;
+            font-size: 12px;
+        }
+        .registration-bar .r-right { right: 0; }
+
+        /* Edge navigation */
+        .edge-nav {
+            position: fixed;
+            right: -12px;
+            top: 45%;
+            transform: rotate(90deg) translateX(50%);
+            transform-origin: right top;
+            font-size: 16px;
+            letter-spacing: 1px;
+            z-index: 50;
+            white-space: nowrap;
+        }
+        .edge-nav a { margin: 0 10px; }
+
+        .edge-lang {
+            position: fixed;
+            left: 10px;
+            bottom: 14px;
+            font-size: 16px;
+            z-index: 50;
+            white-space: nowrap;
+        }
+
+        .page {
+            max-width: 1440px;
+            margin: 0 auto;
+            padding: 90px 60px 220px 60px;
+        }
+
+        .hero { margin-bottom: 150px; }
+        .hero .eyebrow { font-size: 16px; margin: 0 0 40px 0; }
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: 35px;
+            line-height: 0.88;
+            font-weight: 400;
+            margin: 0 0 40px 0;
+            max-width: 65%;
+        }
+        .hero .lede { font-size: 20px; line-height: 1.1; max-width: 60%; }
+        .hero .lede code { font-size: 20px; background: none; padding: 0; border-bottom: 1px solid var(--color-ink); }
+
+        .section { margin-bottom: 150px; }
+        .section:last-child { margin-bottom: 0; }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 24px;
+            line-height: 0.9;
+            font-weight: 400;
+            margin: 0 0 40px 0;
+        }
+        .section-lede { font-size: 16px; max-width: 60%; margin: 0 0 40px 0; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            column-gap: 20px;
+            row-gap: 150px;
+        }
+
+        .card { position: relative; }
+        .card .meta-link { font-size: 16px; margin: 0 0 10px 0; }
+        .card .card-title {
+            font-family: var(--font-display);
+            font-size: 24px;
+            line-height: 0.9;
+            font-weight: 400;
+            margin: 0 0 16px 0;
+            overflow-wrap: break-word;
+        }
+        .card .card-body { font-size: 16px; line-height: 1.15; }
+        .card .card-body code { font-size: 14px; border-bottom: 1px solid var(--color-graphite); padding-bottom: 1px; }
+
+        .watermark {
+            position: absolute;
+            top: 10px;
+            right: -14px;
+            transform: rotate(30deg);
+            font-size: 16px;
+            color: var(--color-graphite);
+            white-space: nowrap;
+        }
+
+        .method {
+            font-size: 16px;
+            border: 1px solid var(--color-ink);
+            padding: 0 8px;
+            margin-right: 8px;
+            display: inline-block;
+        }
+
+        .code-block {
+            border-top: 1px solid var(--color-ink);
+            border-bottom: 1px solid var(--color-ink);
+            padding: 24px 0;
+            overflow-x: auto;
+            margin: 24px 0 0 0;
+        }
+        .code-block pre { margin: 0; font-size: 14px; line-height: 1.6; white-space: pre; }
+        .code-block .hl { color: var(--color-ink); }
+        .code-block .cm { color: var(--color-graphite); }
+        .code-block .str { color: var(--color-ink); }
+
+        .tbl { width: 100%; border-collapse: collapse; margin-top: 24px; }
+        .tbl th, .tbl td {
+            text-align: left;
+            font-size: 16px;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--color-ink);
+            vertical-align: top;
+        }
+        .tbl th { border-top: 1px solid var(--color-ink); }
+        .tbl code { font-size: 14px; }
+
+        .required { color: var(--color-ink); }
+        .optional { color: var(--color-graphite); }
+
+        .footer {
+            border-top: 1px solid var(--color-ink);
+            padding-top: 24px;
+            margin-top: 150px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 16px;
+        }
+        .footer .links a { margin-left: 24px; }
+
+        .cookie {
+            position: fixed;
+            bottom: 14px;
+            right: 14px;
+            font-size: 16px;
+            z-index: 50;
+        }
+        .cookie a { margin-left: 10px; }
+
+        .btn {
+            border: 1px solid var(--color-ink);
+            padding: 8px 16px;
+            font-family: var(--font-text);
+            font-size: 16px;
+            font-weight: 400;
+            background: var(--color-paper);
+            color: var(--color-ink);
+            cursor: pointer;
+            border-radius: 0;
+            display: inline-block;
+        }
+        .btn:hover { background: var(--color-ink); color: var(--color-paper); }
+
+        .hidden { display: none; }
+
+        @media (max-width: 900px) {
+            .grid { grid-template-columns: 1fr; row-gap: 60px; }
+            .hero h1, .hero .lede, .section-lede { max-width: 100%; }
+            .page { padding: 60px 24px 200px 24px; }
+            .edge-nav { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="registration-bar">
+        <span class="r-left">M</span>
+        <span class="r-center">P</span>
+        <span class="r-right">3</span>
+    </div>
+
+    <div class="edge-nav">
+        <a href="#intro">Docs</a>
+        <span>·</span>
+        <a href="#endpoints">Endpoints</a>
+        <span>·</span>
+        <a href="#examples">Examples</a>
+        <span>·</span>
+        <a href="#fields">Fields</a>
+    </div>
+
+    <div class="edge-lang">
+        <a href="#intro">Ru</a>
+        <span> / </span>
+        <a href="#intro">En</a>
+    </div>
+
+    <div class="cookie">
+        Public API — no cookies, no tracking
+        <a href="#" onclick="event.preventDefault(); this.parentNode.style.display='none'; return false;">×</a>
+    </div>
+
+    <div class="page">
+
+        <div class="hero" id="intro">
+            <p class="eyebrow">↗ MP3 Tag Editor — Open API</p>
+            <h1>Upload. Edit the tags. Download. Nothing is stored.</h1>
+            <p class="lede">
+                An open, unauthenticated REST API for one-shot MP3 tag editing.
+                Every track is a temporary file that lives for one hour and then
+                disappears. No account, no API key, no permanent storage.
+            </p>
+        </div>
+
+        <div class="section">
+            <h2 class="section-title">Three facts</h2>
+            <div class="grid">
+                <div class="card">
+                    <p class="meta-link">↗ Fact 1</p>
+                    <h3 class="card-title">Open to everyone</h3>
+                    <p class="card-body">No authentication, no user id, no key. Send an audio file and receive an edit token in the same request.</p>
+                    <span class="watermark">Open</span>
+                </div>
+                <div class="card">
+                    <p class="meta-link">↗ Fact 2</p>
+                    <h3 class="card-title">Ephemeral by design</h3>
+                    <p class="card-body">Files sit in a temp folder and are swept after <code>3600</code> seconds. You keep the edited MP3, the server keeps nothing.</p>
+                    <span class="watermark">Temp</span>
+                </div>
+                <div class="card">
+                    <p class="meta-link">↗ Fact 3</p>
+                    <h3 class="card-title">One-shot flow</h3>
+                    <p class="card-body">Create a track, edit tags and cover, download the result, delete the token. The lifecycle is fully yours.</p>
+                    <span class="watermark">Flow</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section" id="endpoints">
+            <h2 class="section-title">Endpoints</h2>
+            <p class="section-lede">
+                All routes live under <code>/api/v1</code>. CORS is wide open — call them from a browser, curl, or any language.
+            </p>
+            <div class="grid">
+                <div class="card">
+                    <p class="meta-link"><span class="method">POST</span>↗ Create track</p>
+                    <h3 class="card-title">/api/v1/tracks</h3>
+                    <p class="card-body">Upload an MP3 or WAV as multipart <code>file</code>. Returns a token, parsed metadata and the cover.</p>
+                </div>
+                <div class="card">
+                    <p class="meta-link"><span class="method">GET</span>↗ Read track</p>
+                    <h3 class="card-title">/api/v1/tracks/{token}</h3>
+                    <p class="card-body">Read current tags and cover of a live temp track.</p>
+                </div>
+                <div class="card">
+                    <p class="meta-link"><span class="method">PUT</span>↗ Update track</p>
+                    <h3 class="card-title">/api/v1/tracks/{token}</h3>
+                    <p class="card-body">Overwrite title, artist, album, year, genre and cover. Refreshes the expiry clock.</p>
+                </div>
+                <div class="card">
+                    <p class="meta-link"><span class="method">GET</span>↗ Download</p>
+                    <h3 class="card-title">/api/v1/tracks/{token}/download</h3>
+                    <p class="card-body">Download the edited MP3 as an attachment. This is the finish line.</p>
+                </div>
+                <div class="card">
+                    <p class="meta-link"><span class="method">DELETE</span>↗ Delete track</p>
+                    <h3 class="card-title">/api/v1/tracks/{token}</h3>
+                    <p class="card-body">Remove the temp file immediately. Optional — the sweeper does it anyway.</p>
+                </div>
+                <div class="card">
+                    <p class="meta-link"><span class="method">GET</span>↗ Documentation</p>
+                    <h3 class="card-title">/api/v1/docs</h3>
+                    <p class="card-body">This page. The reference is the spec, and the spec is the reference.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section" id="examples">
+            <h2 class="section-title">Examples</h2>
+            <p class="section-lede">curl only. If you can do it in curl, you can do it anywhere.</p>
+
+            <div class="card">
+                <p class="meta-link">↗ Create — upload a file and receive your token</p>
+                <div class="code-block">
+                    <pre><span class="cm"># Upload an MP3 — the server parses its tags and cover</span>
+<span class="str">curl</span> -F "file=@track.mp3" {{ base }}/api/v1/tracks
+
+<span class="cm"># → 201 Created</span>
+{
+  <span class="hl">"token"</span>: "9f2c5e8a1b3d47e0aa99c11122334455",
+  <span class="hl">"filename"</span>: "track.mp3",
+  <span class="hl">"metadata"</span>: { "title": "...", "artist": "...", "album": "...", "year": "...", "genre": "..." },
+  <span class="hl">"cover"</span>: "data:image/jpeg;base64,...",
+  <span class="hl">"download_url"</span>: "/api/v1/tracks/9f2c5e8a1b3d47e0aa99c11122334455/download",
+  <span class="hl">"ttl_seconds"</span>: 3600
+}</pre>
+                </div>
+            </div>
+
+            <div class="card">
+                <p class="meta-link">↗ Update — rewrite tags and set a cover</p>
+                <div class="code-block">
+                    <pre><span class="cm"># Overwrite title/artist and embed a new cover image</span>
+<span class="str">curl</span> -X PUT -F "title=New Title" -F "artist=New Artist" \
+     -F "year=2026" -F "cover=@cover.jpg" \
+     {{ base }}/api/v1/tracks/9f2c5e8a1b3d47e0aa99c11122334455
+
+<span class="cm"># → 200 OK (updated metadata)</span></pre>
+                </div>
+            </div>
+
+            <div class="card">
+                <p class="meta-link">↗ Download — the edited file</p>
+                <div class="code-block">
+                    <pre><span class="str">curl</span> -OJ {{ base }}/api/v1/tracks/9f2c5e8a1b3d47e0aa99c11122334455/download
+
+<span class="cm"># → 200 OK, audio/mpeg attachment</span></pre>
+                </div>
+            </div>
+
+            <div class="card">
+                <p class="meta-link">↗ Delete — clean up immediately</p>
+                <div class="code-block">
+                    <pre><span class="str">curl</span> -X DELETE {{ base }}/api/v1/tracks/9f2c5e8a1b3d47e0aa99c11122334455
+
+<span class="cm"># → { "success": true }</span></pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="section" id="fields">
+            <h2 class="section-title">Fields</h2>
+            <p class="section-lede">
+                Create and update both accept multipart form fields. Cover is optional on update.
+            </p>
+            <table class="tbl">
+                <thead>
+                    <tr>
+                        <th>Field</th>
+                        <th>Type</th>
+                        <th>Required</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>file</code></td>
+                        <td>audio/mpeg, audio/wav</td>
+                        <td class="required">on create</td>
+                        <td>MP3 kept as-is; WAV converted to 320 kbps MP3</td>
+                    </tr>
+                    <tr>
+                        <td><code>title</code></td>
+                        <td>string ≤ 200</td>
+                        <td class="optional">optional</td>
+                        <td>Track title</td>
+                    </tr>
+                    <tr>
+                        <td><code>artist</code></td>
+                        <td>string ≤ 200</td>
+                        <td class="optional">optional</td>
+                        <td>Performer</td>
+                    </tr>
+                    <tr>
+                        <td><code>album</code></td>
+                        <td>string ≤ 200</td>
+                        <td class="optional">optional</td>
+                        <td>Album name</td>
+                    </tr>
+                    <tr>
+                        <td><code>year</code></td>
+                        <td>4-digit number</td>
+                        <td class="optional">optional</td>
+                        <td>Release year</td>
+                    </tr>
+                    <tr>
+                        <td><code>genre</code></td>
+                        <td>string ≤ 100</td>
+                        <td class="optional">optional</td>
+                        <td>Genre label</td>
+                    </tr>
+                    <tr>
+                        <td><code>cover</code></td>
+                        <td>image ≤ 10 MB</td>
+                        <td class="optional">optional</td>
+                        <td>Square-cropped and embedded as JPEG</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            <span>M·P·3 Tag Editor — Public API v1</span>
+            <span class="links">
+                <a href="https://mp3.dreampartners.online">Editor ↗</a>
+                <a href="#intro">Top ↗</a>
+            </span>
+        </div>
+    </div>
+
+</body>
+</html>
