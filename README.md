@@ -168,3 +168,196 @@ These back the browser UI and Telegram mini-app; they identify users via a `user
 ## Contact
 
 Telegram: [@dreamcatch_r](https://t.me/dreamcatch_r)
+
+---
+
+# dreamMP3 (RU)
+
+Веб-приложение — редактор MP3-тегов. Загружайте треки, редактируйте теги
+(название, исполнитель, альбом, год, жанр, обложка) и скачивайте обратно —
+прямо в браузере. Telegram-бот для быстрого доступа. Теперь с открытым REST API.
+
+## Возможности
+
+- Пакетная загрузка MP3 (WAV автоматически конвертируется в MP3 320 кбит/с)
+- Редактирование ID3-тегов: название, исполнитель, альбом, год, жанр
+- Загрузка обложки, квадратная обрезка и встраивание
+- Скачивание отредактированных файлов
+- Интерфейс через Telegram-бота
+- **Публичный REST API v1** для разового редактирования тегов
+
+## Стек
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat&logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-000000?style=flat&logo=flask&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat&logo=sqlite&logoColor=white)
+
+## Установка
+
+```bash
+pip install -r requirements.txt
+```
+
+Задайте переменные окружения:
+```env
+TELEGRAM_BOT_TOKEN=your_bot_token
+# Опциональные переопределения:
+TELEGRAM_API_BASE=https://api.telegram.org
+SITE_BASE_URL=https://your-domain.example
+APP_PORT=5023
+MP3_BITRATE=320k
+FFMPEG_BINARY=ffmpeg
+```
+
+```bash
+python app.py
+```
+
+Для конвертации WAV требуется `ffmpeg` в PATH. Приложению нужен собственный
+или официальный эндпоинт Telegram Bot API; если токен/базовый URL не настроены,
+веб-интерфейс и API всё равно работают — при запуске недоступна только отправка
+в Telegram.
+
+## Архитектура
+
+Приложение было переработано из монолита в blueprint'ы:
+
+| Модуль | Назначение |
+|---|---|
+| `app.py` | Фабрика Flask-приложения: CORS, ProxyFix, подключение blueprint'ов, защита от повторного запуска |
+| `routes/pages.py` | Страница веб-интерфейса, анонимная инициализация пользователя (`/api/get-user-id`), health check |
+| `routes/files.py` | Список / загрузка / удаление / воспроизведение файлов пользователя |
+| `routes/uploads.py` | Загрузка, сохранение (теги + обложка), отправка в Telegram |
+| `routes/public_api.py` | **Открытый API v1** — временные треки |
+| `temp_store.py` | Индекс токенов в памяти + очистка устаревших временных файлов по TTL |
+| `telegram_service.py` | Клиент Bot API с retry/backoff и потоком polling'а |
+| `bot_handlers.py` | Обработчики сообщений Telegram |
+
+---
+
+# Публичный API v1 (RU)
+
+Базовый URL: корень развёртывания (например `https://mp3.example.com`).
+Все эндпоинты находятся под `/api/v1`.
+
+Интерактивная страница документации доступна на **`GET /api/v1/docs`**.
+
+## Концепты
+
+- **Без аутентификации.** API открыт; защита от злоупотреблений делегирована
+  обратному прокси.
+- **Эфемерное хранилище.** Загруженные треки живут во временной папке
+  ограниченное время (`PUBLIC_TRACK_TTL`, по умолчанию **1 час**, обновляется
+  при каждой успешной операции). Фоновый процесс удаляет просроченные файлы.
+  Долговременно ничего не хранится.
+- **Ограничение ёмкости.** Не более `PUBLIC_TRACK_MAX_FILES` (по умолчанию 2000)
+  одновременных временных треков; при заполнении новые загрузки возвращают
+  `503`.
+- **Форматы.** MP3 сохраняются как есть; WAV автоматически конвертируются
+  в MP3 320 кбит/с.
+- **CORS** включён для всех источников; все ошибки возвращаются как JSON
+  `{"error": "..."}`.
+
+## Эндпоинты
+
+### `POST /api/v1/tracks` — создать временный трек
+
+Multipart-форма:
+
+| Поле | Тип | Обязательно | Описание |
+|---|---|---|---|
+| `file` | файл | да | Аудиофайл MP3 или WAV (тело запроса до 100 МБ) |
+| `title`, `artist`, `album`, `year`, `genre` | поля формы | нет | Теги, применяемые сразу после загрузки |
+| `cover` | файл | нет | Изображение обложки (до 10 МБ), квадратная обрезка и встраивание |
+
+```bash
+curl -X POST https://mp3.example.com/api/v1/tracks \
+  -F "file=@song.mp3" \
+  -F "title=My Song" -F "artist=Me"
+```
+
+Ответ `201 Created`:
+
+```json
+{
+  "token": "9f8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c",
+  "filename": "song.mp3",
+  "metadata": { "title": "My Song", "artist": "Me", "album": "", "year": "", "genre": "" },
+  "cover": null,
+  "download_url": "/api/v1/tracks/9f8e.../download",
+  "ttl_seconds": 3600
+}
+```
+
+Ошибки: `400` — отсутствие/неверный тип файла, `503` — временное хранилище
+заполнено, `500` — внутренняя ошибка.
+
+### `GET /api/v1/tracks/<token>` — прочитать метаданные трека
+
+Возвращает тот же payload, что и выше, с текущими тегами. `cover` — data URI
+base64 JPEG, если обложка есть. `404`, если токен неизвестен или истёк.
+
+### `PUT /api/v1/tracks/<token>` — обновить теги / обложку
+
+Те же поля формы, что и при создании (`title`, `artist`, `album`, `year`,
+`genre`, опционально файл `cover`). Перезаписывает сохранённые теги; сбрасывает
+таймер TTL. Возвращает обновлённый payload.
+
+```bash
+curl -X PUT https://mp3.example.com/api/v1/tracks/<token> \
+  -F "title=New Title" -F "year=2026" -F "cover=@art.jpg"
+```
+
+### `GET /api/v1/tracks/<token>/download` — скачать отредактированный файл
+
+Отдаёт MP3 как вложение `audio/mpeg`. `404`, если токен неизвестен или истёк.
+
+### `DELETE /api/v1/tracks/<token>` — удалить немедленно
+
+Сразу удаляет файл с диска. Возвращает `{"success": true}` или `404`.
+
+### `GET /api/v1/docs` — человекочитаемая страница документации
+
+HTML-справочник, отрисованный самим приложением.
+
+## Пример рабочего процесса
+
+```bash
+BASE=https://mp3.example.com
+
+# 1. Загрузка + первичные теги
+TOKEN=$(curl -s -X POST $BASE/api/v1/tracks -F "file=@song.wav" -F "artist=Dream" | jq -r .token)
+
+# 2. Исправить теги, встроить обложку
+curl -s -X PUT $BASE/api/v1/tracks/$TOKEN -F "title=Final" -F "cover=@cover.jpg" > /dev/null
+
+# 3. Скачать результат
+curl -sOJ $BASE/api/v1/tracks/$TOKEN/download
+
+# 4. Удалить (опционально — TTL сделает это сам)
+curl -s -X DELETE $BASE/api/v1/tracks/$TOKEN
+```
+
+## Эндпоинты для приложения (веб-интерфейс / бот)
+
+Они обслуживают браузерный UI и мини-приложение Telegram; пользователи
+идентифицируются параметром `userid` (анонимный cookie-based id из
+`GET /api/get-user-id` либо id чата Telegram):
+
+| Эндпоинт | Метод | Описание |
+|---|---|---|
+| `/upload` | POST | Multipart-загрузка в библиотеку пользователя (форма: `userid`, `file`) |
+| `/save` | POST | Применить теги/переименование/обложку, возвращает готовый MP3 |
+| `/api/files` | GET | Список файлов пользователя (`?userid=`) |
+| `/api/load-file` | GET | Прочитать теги одного файла (`?userid=&filename=`) |
+| `/api/delete-file` | DELETE | Удалить файл из библиотеки |
+| `/api/play-file` | GET | Стриминг файла (поддерживаются range-запросы) |
+| `/api/file-exists` | GET | Проверка существования |
+| `/api/send-to-telegram` | GET/POST | Отправить сохранённый файл в чат пользователя |
+| `/api/get-user-id` | GET | Выдать/прочитать cookie с анонимным user id |
+| `/api/health` | GET | Health check (проверяет доступность БД) |
+
+## Контакты
+
+Telegram: [@dreamcatch_r](https://t.me/dreamcatch_r)
